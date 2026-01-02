@@ -21,4 +21,21 @@ export class CoordinateHasher {
     hash = hash & hash;
     return Math.abs(hash);
   }
+
+  /**
+   * Calculate grid offset for a given grid coordinate.
+   * Provides ±100 block variance from grid center for natural-looking camp placement.
+   *
+   * Eliminates DRY violation - used in 4+ locations throughout the codebase.
+   * @param gridX - Grid X coordinate
+   * @param gridZ - Grid Z coordinate
+   * @returns Object with offsetX and offsetZ (range: -100 to +100)
+   */
+  public static getGridOffset(gridX: number, gridZ: number): { offsetX: number; offsetZ: number } {
+    const hash = this.hash(gridX, gridZ);
+    return {
+      offsetX: (hash % 200) - 100,
+      offsetZ: ((hash >> 8) % 200) - 100,
+    };
+  }
 }

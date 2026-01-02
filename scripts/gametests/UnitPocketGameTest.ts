@@ -352,9 +352,11 @@ export function pocketCapacityLimit(test: gametest.Test) {
 
   const pocketResult = unitPocketService.pocketUnit(player, wolf);
   test.assert(pocketResult.success === false, "Pocketing should fail when at capacity");
+  // Check RawMessage for "full" message (translate or text property)
+  const messageText = pocketResult.message.text || pocketResult.message.translate || "";
   test.assert(
-    pocketResult.message.includes("full") || pocketResult.message.includes("Full"),
-    `Error message should mention 'full', got: ${pocketResult.message}`
+    messageText.includes("full") || messageText.includes("Full"),
+    `Error message should mention 'full', got: ${messageText}`
   );
 
   // Verify wolf is still spawned

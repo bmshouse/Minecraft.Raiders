@@ -17,16 +17,13 @@ import type { IMessageProvider } from "../messaging/IMessageProvider";
 import type { IWolfLevelingService } from "../features/IWolfLevelingService";
 import { DynamicPropertyKeys } from "../utils/DynamicPropertyKeys";
 import { UnitDefinitions } from "./UnitDefinitions";
+import { UnitConstants } from "./UnitConstants";
 
 /**
  * Service for managing unit pocket/release functionality
  * Allows despawning units to save resources while preserving their state
  */
 export class UnitPocketService implements IUnitPocketService {
-  private static readonly MAX_POCKETED_UNITS = 75; // Safe capacity within 30KB limit
-  private static readonly OWNER_TAG_PREFIX = "owner:";
-  private static readonly RAID_UNIT_TAG = "raid_unit";
-
   constructor(
     private readonly recruitmentService: IRecruitmentService,
     private readonly messageProvider: IMessageProvider,
@@ -39,11 +36,11 @@ export class UnitPocketService implements IUnitPocketService {
   public pocketUnit(player: Player, entity: Entity): PocketResult {
     try {
       // Verify ownership
-      const ownerTag = `${UnitPocketService.OWNER_TAG_PREFIX}${player.name}`;
-      if (!entity.hasTag(ownerTag) || !entity.hasTag(UnitPocketService.RAID_UNIT_TAG)) {
+      const ownerTag = `${UnitConstants.OWNER_TAG_PREFIX}${player.name}`;
+      if (!entity.hasTag(ownerTag) || !entity.hasTag(UnitConstants.RAID_UNIT_TAG)) {
         return {
           success: false,
-          message: "You don't own this unit!",
+          message: this.messageProvider.getMessage("mc.raiders.pocket.notowner"),
         };
       }
 
@@ -51,11 +48,10 @@ export class UnitPocketService implements IUnitPocketService {
       const pocketed = this.getPocketedUnits(player);
 
       // Check capacity
-      if (pocketed.length >= UnitPocketService.MAX_POCKETED_UNITS) {
+      if (pocketed.length >= UnitConstants.MAX_POCKETED_UNITS) {
         return {
           success: false,
-          message:
-            this.messageProvider.getMessage("mc.raiders.pocket.full").text || "Pocket is full!",
+          message: this.messageProvider.getMessage("mc.raiders.pocket.full"),
         };
       }
 
@@ -94,15 +90,17 @@ export class UnitPocketService implements IUnitPocketService {
       // Despawn entity
       entity.remove();
 
+      const successMsg = this.messageProvider.getMessage("mc.raiders.pocket.success");
       return {
         success: true,
-        message: `Pocketed ${displayName}!`,
+        message: { ...successMsg, with: [displayName] },
       };
     } catch (error) {
       console.error("[UnitPocket] Error pocketing unit:", error);
+      const errorMsg = this.messageProvider.getMessage("mc.raiders.pocket.failed");
       return {
         success: false,
-        message: `Failed to pocket unit: ${error}`,
+        message: { ...errorMsg, with: [String(error)] },
       };
     }
   }
@@ -119,7 +117,7 @@ export class UnitPocketService implements IUnitPocketService {
       if (index < 0 || index >= pocketed.length) {
         return {
           success: false,
-          message: "Invalid unit index!",
+          message: this.messageProvider.getMessage("mc.raiders.pocket.invalidindex"),
         };
       }
 
@@ -139,9 +137,7 @@ export class UnitPocketService implements IUnitPocketService {
         // Chunk not loaded or spawn failed
         return {
           success: false,
-          message:
-            this.messageProvider.getMessage("mc.raiders.pocket.chunkfail").text ||
-            "Cannot release - chunk not loaded.",
+          message: this.messageProvider.getMessage("mc.raiders.pocket.chunkfail"),
         };
       }
 
@@ -151,9 +147,9 @@ export class UnitPocketService implements IUnitPocketService {
       }
 
       // Add ownership tags
-      const ownerTag = `${UnitPocketService.OWNER_TAG_PREFIX}${player.name}`;
+      const ownerTag = `${UnitConstants.OWNER_TAG_PREFIX}${player.name}`;
       entity.addTag(ownerTag);
-      entity.addTag(UnitPocketService.RAID_UNIT_TAG);
+      entity.addTag(UnitConstants.RAID_UNIT_TAG);
 
       // Tame the entity to the player (required for follow/defend behaviors)
       const tameable = entity.getComponent(EntityComponentTypes.Tameable) as
@@ -187,16 +183,18 @@ export class UnitPocketService implements IUnitPocketService {
       pocketed.splice(index, 1);
       this.savePocketedUnits(player, pocketed);
 
+      const successMsg = this.messageProvider.getMessage("mc.raiders.pocket.released");
       return {
         success: true,
-        message: `Released ${unitData.displayName}!`,
+        message: { ...successMsg, with: [unitData.displayName] },
         entity,
       };
     } catch (error) {
       console.error("[UnitPocket] Error releasing unit:", error);
+      const errorMsg = this.messageProvider.getMessage("mc.raiders.pocket.releasefailed");
       return {
         success: false,
-        message: `Failed to release unit: ${error}`,
+        message: { ...errorMsg, with: [String(error)] },
       };
     }
   }
@@ -211,7 +209,7 @@ export class UnitPocketService implements IUnitPocketService {
       return {
         success: false,
         count: 0,
-        message: "No active units to pocket!",
+        message: this.messageProvider.getMessage("mc.raiders.pocket.noactive"),
       };
     }
 
@@ -223,23 +221,30 @@ export class UnitPocketService implements IUnitPocketService {
       if (result.success) {
         pocketedCount++;
       } else {
-        errors.push(result.message);
+        // Convert RawMessage to string for error collection
+        const errorText = result.message.text || result.message.translate || "Unknown error";
+        errors.push(errorText);
       }
     }
 
     if (errors.length > 0) {
       // Partial success
+      const partialMsg = this.messageProvider.getMessage("mc.raiders.pocket.partial.pocket");
       return {
         success: pocketedCount > 0,
         count: pocketedCount,
-        message: `Pocketed ${pocketedCount} of ${activeUnits.length} units. Some failed: ${errors.join(", ")}`,
+        message: {
+          ...partialMsg,
+          with: [String(pocketedCount), String(activeUnits.length), errors.join(", ")],
+        },
       };
     }
 
+    const successMsg = this.messageProvider.getMessage("mc.raiders.pocket.allpocketed");
     return {
       success: true,
       count: pocketedCount,
-      message: `Pocketed all ${pocketedCount} units!`,
+      message: { ...successMsg, with: [String(pocketedCount)] },
     };
   }
 
@@ -253,7 +258,7 @@ export class UnitPocketService implements IUnitPocketService {
       return {
         success: false,
         count: 0,
-        message: "No pocketed units to release!",
+        message: this.messageProvider.getMessage("mc.raiders.pocket.nopocketed"),
       };
     }
 
@@ -266,23 +271,30 @@ export class UnitPocketService implements IUnitPocketService {
       if (result.success) {
         releasedCount++;
       } else {
-        errors.push(result.message);
+        // Convert RawMessage to string for error collection
+        const errorText = result.message.text || result.message.translate || "Unknown error";
+        errors.push(errorText);
       }
     }
 
     if (errors.length > 0) {
       // Partial success
+      const partialMsg = this.messageProvider.getMessage("mc.raiders.pocket.partial.release");
       return {
         success: releasedCount > 0,
         count: releasedCount,
-        message: `Released ${releasedCount} of ${pocketed.length} units. Some failed: ${errors.join(", ")}`,
+        message: {
+          ...partialMsg,
+          with: [String(releasedCount), String(pocketed.length), errors.join(", ")],
+        },
       };
     }
 
+    const successMsg = this.messageProvider.getMessage("mc.raiders.pocket.allreleased");
     return {
       success: true,
       count: releasedCount,
-      message: `Released all ${releasedCount} units!`,
+      message: { ...successMsg, with: [String(releasedCount)] },
     };
   }
 

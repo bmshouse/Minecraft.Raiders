@@ -1,0 +1,42 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "minecraftraids:camp_defender_ravager",
+      "materials": {
+        "default": "ravager"
+      },
+      "textures": {
+        "default": "textures/entity/illager/ravager"
+      },
+      "geometry": {
+        "default": "geometry.ravager"
+      },
+      "render_controllers": [
+        "controller.render.ravager"
+      ],
+      "animations": {
+        "walk": "animation.ravager.walk",
+        "look_at_target": "animation.common.look_at_target",
+        "idle_mouth": "animation.ravager.idle_mouth",
+        "biting": "animation.ravager.biting",
+        "move": "controller.animation.ravager.move",
+        "head": "controller.animation.ravager.head_movement"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.bite_anim_duration = 0.75f;",
+          "variable.bite_neck_length = 10;"
+        ],
+        "animate": [
+          "move",
+          "head"
+        ]
+      },
+      "spawn_egg": {
+        "base_color": "#4B5320",
+        "overlay_color": "#8B0000"
+      }
+    }
+  }
+}

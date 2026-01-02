@@ -344,7 +344,10 @@ export class PlayerBookService implements IPlayerBookService {
           if (releaseResult.success) {
             releasedCount++;
           } else {
-            errors.push(releaseResult.message);
+            // Convert RawMessage to string for error display
+            const errorText =
+              releaseResult.message.text || releaseResult.message.translate || "Unknown error";
+            errors.push(errorText);
           }
         }
 
@@ -372,7 +375,7 @@ export class PlayerBookService implements IPlayerBookService {
       if (pocketAllChecked) {
         const pocketResult = this.unitPocketService.pocketAllUnits(player);
         player.sendMessage({
-          rawtext: [{ text: pocketResult.success ? "§a" : "§c" }, { text: pocketResult.message }],
+          rawtext: [{ text: pocketResult.success ? "§a" : "§c" }, pocketResult.message],
         });
         // Reopen menu after pocketing all
         await this.showSelectIndividualUnitsMenu(player);
@@ -383,7 +386,7 @@ export class PlayerBookService implements IPlayerBookService {
       if (releaseAllChecked) {
         const releaseResult = this.unitPocketService.releaseAllUnits(player);
         player.sendMessage({
-          rawtext: [{ text: releaseResult.success ? "§a" : "§c" }, { text: releaseResult.message }],
+          rawtext: [{ text: releaseResult.success ? "§a" : "§c" }, releaseResult.message],
         });
         // Reopen menu after releasing all
         await this.showSelectIndividualUnitsMenu(player);

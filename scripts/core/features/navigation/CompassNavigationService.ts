@@ -1,19 +1,19 @@
 import type { Player } from "@minecraft/server";
 import type { ICampLocationGenerator } from "../raidcamp/ICampLocationGenerator";
-import type { ICampStateManager } from "../raidcamp/ICampStateManager";
 import type { IMessageProvider } from "../../messaging/IMessageProvider";
 import type { ICompassNavigationService, NearestCampInfo } from "./ICompassNavigationService";
 import type { ICampSelectionService } from "./ICampSelectionService";
 import { CampTier } from "../raidcamp/ICampLocationGenerator";
 import { DistanceUtils } from "../../utils/DistanceUtils";
 import { CampInfoHelper } from "../raidcamp/CampInfoHelper";
+import type { ConquestTracker } from "../raidcamp/ConquestTracker";
 
 export class CompassNavigationService implements ICompassNavigationService {
   constructor(
     private readonly campLocationGenerator: ICampLocationGenerator,
-    private readonly campStateManager: ICampStateManager,
     private readonly messageProvider: IMessageProvider,
-    private readonly campSelectionService: ICampSelectionService
+    private readonly campSelectionService: ICampSelectionService,
+    private readonly conquestTracker: ConquestTracker
   ) {}
 
   /**
@@ -32,7 +32,7 @@ export class CompassNavigationService implements ICompassNavigationService {
       if (camp.tier !== CampTier.Starter) continue;
 
       // Check if player can conquer this camp
-      if (this.campStateManager.canConquer(player.id, camp.campId)) {
+      if (this.conquestTracker.canConquer(player.id, camp.campId)) {
         const distance = DistanceUtils.calculateHorizontalDistance(playerPos, camp.position);
 
         if (distance < nearestDistance) {
@@ -49,7 +49,7 @@ export class CompassNavigationService implements ICompassNavigationService {
     // Priority 2: If no unconquered starter camps, find closest unconquered camp of any tier
     if (!nearestCamp) {
       for (const camp of nearbyCamps) {
-        if (this.campStateManager.canConquer(player.id, camp.campId)) {
+        if (this.conquestTracker.canConquer(player.id, camp.campId)) {
           const distance = DistanceUtils.calculateHorizontalDistance(playerPos, camp.position);
 
           if (distance < nearestDistance) {
@@ -92,6 +92,32 @@ export class CompassNavigationService implements ICompassNavigationService {
             tier: camp.tier,
             distance: Math.round(distance),
           };
+        }
+      }
+
+      // Handle Starter camps
+      const starterMatch = selectedCampId.match(/^starter_camp_(\d+)$/);
+
+      if (starterMatch) {
+        // Get all starter camps and find the one with matching ID
+        const starterCamps = this.campLocationGenerator.getStarterCamps();
+        const selectedStarterCamp = starterCamps.find((camp) => camp.campId === selectedCampId);
+
+        if (selectedStarterCamp) {
+          // Validate: camp must be unconquered (same validation as grid camps)
+          if (this.conquestTracker.canConquer(player.id, selectedStarterCamp.campId)) {
+            const playerPos = player.location;
+            const distance = DistanceUtils.calculateHorizontalDistance(
+              playerPos,
+              selectedStarterCamp.position
+            );
+
+            return {
+              position: selectedStarterCamp.position,
+              tier: selectedStarterCamp.tier,
+              distance: Math.round(distance),
+            };
+          }
         }
       }
     }

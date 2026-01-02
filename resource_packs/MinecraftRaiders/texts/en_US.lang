@@ -67,10 +67,12 @@ entity.minecraftraids:raid_vindicator.name=Raid Vindicator
 entity.minecraftraids:raid_iron_golem.name=Raid Iron Golem
 
 ###Minecraft Raiders - Camp Defender Entity Names
+entity.minecraftraids:camp_defender_zombie_villager.name=Camp Defender
 entity.minecraftraids:camp_defender_pillager.name=Camp Defender
 entity.minecraftraids:camp_defender_vindicator.name=Camp Raider
 entity.minecraftraids:camp_defender_iron_golem.name=Camp Guardian
 entity.minecraftraids:camp_defender_evoker.name=Camp Sorcerer
+entity.minecraftraids:camp_defender_ravager.name=Camp Ravager
 
 ###Minecraft Raiders - Resource Display Messages
 mc.raiders.resources.display=Resources: %s emeralds
@@ -126,3 +128,35 @@ mc.raiders.pocket.chunkfail=Cannot release - chunk not loaded. Move closer and t
 mc.raiders.pocket.allpocketed=Pocketed all %s units!
 mc.raiders.pocket.allreleased=Released all %s units!
 mc.raiders.pocket.partialfail=Operation completed with errors. Check messages above.
+mc.raiders.pocket.notowner=You don't own this unit!
+mc.raiders.pocket.invalidindex=Invalid unit index!
+mc.raiders.pocket.noactive=No active units to pocket!
+mc.raiders.pocket.nopocketed=No pocketed units to release!
+mc.raiders.pocket.failed=Failed to pocket unit: %s
+mc.raiders.pocket.releasefailed=Failed to release unit: %s
+mc.raiders.pocket.partial.pocket=Pocketed %s of %s units. Some failed: %s
+mc.raiders.pocket.partial.release=Released %s of %s units. Some failed: %s
+
+###Minecraft Raiders - Raid Party UI
+mc.raiders.raidparty.pocketall=§6Pocket All (%s units)§r
+mc.raiders.raidparty.releaseall=§6Release All (%s units)§r
+mc.raiders.raidparty.active=[Active]
+mc.raiders.raidparty.pocketed=[Pocketed]
+mc.raiders.raidparty.hp=HP
+mc.raiders.raidparty.teamswap=§6Team Swap§r
+mc.raiders.raidparty.releasefailed=§cSome units failed to release: %s
+mc.raiders.raidparty.pocketed.units=§aPocketed %s unit(s)
+mc.raiders.raidparty.released.units=§aReleased %s unit(s)
+
+###Minecraft Raiders - Manage Army
+mc.raiders.managearmy.sellbutton=%s (Owned: %s) - Sell for %s
+mc.raiders.managearmy.sellfailed=§cFailed to sell pocketed unit: %s
+mc.raiders.managearmy.removefailed=§cFailed to remove pocketed unit!
+
+###Minecraft Raiders - Compass Navigation
+mc.raiders.compass.pointsto=§aCompass now points to:
+mc.raiders.compass.distance= §f%sm %s
+
+###Minecraft Raiders - Unit Display
+mc.raiders.unit.costlabel= -
+mc.raiders.unit.emeralds= emeralds
