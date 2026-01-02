@@ -1,0 +1,19 @@
+{
+  "format_version": "1.21.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "minecraft_raids:raid_compass",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:max_stack_size": 1,
+      "minecraft:icon": "minecraft_raids:raid_compass",
+      "minecraft:display_name": {
+        "value": "mc.raiders.compass.name"
+      },
+      "minecraft:hand_equipped": true
+    }
+  }
+}

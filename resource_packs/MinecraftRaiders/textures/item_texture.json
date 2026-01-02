@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "Minecraft Raids",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "minecraft_raids:player_directory_book": {
+      "textures": "textures/items/player_book"
+    },
+    "minecraft_raids:raid_compass": {
+      "textures": "textures/items/compass_item"
+    }
+  }
+}

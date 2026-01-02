@@ -1,0 +1,192 @@
+{
+  "format_version": "1.21.50",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "minecraftraids:camp_defender_pillager",
+      "runtime_identifier": "minecraft:pillager",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "is_experimental": false
+    },
+    "component_groups": {
+      "minecraft:ranged_attack": {
+        "minecraft:behavior.ranged_attack": {
+          "priority": 4,
+          "attack_interval_min": 1.0,
+          "attack_interval_max": 1.0,
+          "attack_radius": 8.0
+        },
+        "minecraft:shooter": {
+          "def": "minecraft:arrow"
+        },
+        "minecraft:environment_sensor": {
+          "triggers": {
+            "filters": { "test": "is_underwater", "subject": "self", "operator": "==", "value": true },
+            "event": "minecraft:melee_mode"
+          }
+        }
+      },
+      "minecraft:melee_attack": {
+        "minecraft:attack": {
+          "damage": 3
+        },
+        "minecraft:environment_sensor": {
+          "triggers": {
+            "filters": { "test": "in_water", "subject": "self", "operator": "==", "value": false },
+            "event": "minecraft:ranged_mode"
+          }
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 4,
+          "track_target": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:equippable": {
+        "slots": [
+          {
+            "slot": 0,
+            "item": "minecraft:crossbow",
+            "accepted_items": [ "minecraft:crossbow" ]
+          }
+        ]
+      },
+      "minecraft:type_family": {
+        "family": ["pillager", "camp_defender", "mob"]
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.9
+      },
+      "minecraft:health": {
+        "value": 24,
+        "max": 24
+      },
+      "minecraft:equip_item": {},
+      "minecraft:movement": {
+        "value": 0.35
+      },
+      "minecraft:navigation.walk": {
+        "can_path_over_water": false,
+        "avoid_water": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:physics": {},
+      "minecraft:pushable": {
+        "is_pushable": true,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:nameable": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:equipment": {
+        "table": "loot_tables/entities/pillager_gear.json"
+      },
+      "minecraft:persistent": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.equip_item": {
+        "priority": 3
+      },
+      "minecraft:behavior.charge_held_item": {
+        "priority": 3,
+        "items": [
+          "minecraft:arrow"
+        ]
+      },
+      "minecraft:behavior.nearest_attackable_target": {
+        "priority": 2,
+        "must_see": true,
+        "reselect_targets": true,
+        "within_radius": 30.0,
+        "entity_types": [
+          {
+            "filters": {
+              "any_of": [
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "raid_unit"
+                },
+                {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "monster"
+                }
+              ]
+            },
+            "max_dist": 30
+          }
+        ]
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 8,
+        "speed_multiplier": 1.0
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 9,
+        "look_distance": 6.0,
+        "probability": 0.02
+      },
+      "minecraft:behavior.hurt_by_target": {
+        "priority": 3
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:behavior.circle_around_anchor": {
+        "priority": 5,
+        "radius_change": 1,
+        "radius_adjustment_chance": 0.004,
+        "height_adjustment_chance": 0.002857,
+        "goal_radius": 1,
+        "angle_change": 15,
+        "radius_range": {
+          "range_min": 5,
+          "range_max": 20
+        },
+        "height_offset_range": {
+          "range_min": -20,
+          "range_max": 20
+        },
+        "height_above_target_range": {
+          "range_min": 20,
+          "range_max": 40
+        }
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": ["minecraft:ranged_attack"]
+        }
+      },
+      "minecraft:melee_mode": {
+        "remove": {
+          "component_groups": ["minecraft:ranged_attack"]
+        },
+        "add": {
+          "component_groups": ["minecraft:melee_attack"]
+        }
+      },
+      "minecraft:ranged_mode": {
+        "remove": {
+          "component_groups": ["minecraft:melee_attack"]
+        },
+        "add": {
+          "component_groups": ["minecraft:ranged_attack"]
+        }
+      }
+    }
+  }
+}
