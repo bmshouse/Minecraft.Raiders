@@ -1,4 +1,4 @@
-import type { Player, Entity } from "@minecraft/server";
+import type { Player, Entity, RawMessage } from "@minecraft/server";
 
 /**
  * Data structure for pocketed (stored) units
@@ -17,7 +17,7 @@ export interface PocketedUnitData {
  */
 export interface PocketResult {
   success: boolean;
-  message: string;
+  message: RawMessage;
 }
 
 /**
@@ -25,7 +25,7 @@ export interface PocketResult {
  */
 export interface ReleaseResult {
   success: boolean;
-  message: string;
+  message: RawMessage;
   entity?: Entity; // The spawned entity if successful
 }
 
@@ -35,7 +35,7 @@ export interface ReleaseResult {
 export interface BulkOperationResult {
   success: boolean;
   count: number;
-  message: string;
+  message: RawMessage;
 }
 
 /**

@@ -5,6 +5,8 @@ import type { ICampStateManager } from "./ICampStateManager";
 import type { IResourceService } from "../../resources/IResourceService";
 import type { IMessageProvider } from "../../messaging/IMessageProvider";
 import { CampConfiguration } from "./CampConfiguration";
+import type { DefenderTracker } from "./DefenderTracker";
+import type { ConquestTracker } from "./ConquestTracker";
 
 /**
  * Service for detecting victories and granting rewards
@@ -13,7 +15,9 @@ export class CampRewardService implements ICampRewardService {
   constructor(
     private readonly stateManager: ICampStateManager,
     private readonly resourceService: IResourceService,
-    private readonly messageProvider: IMessageProvider
+    private readonly messageProvider: IMessageProvider,
+    private readonly defenderTracker: DefenderTracker,
+    private readonly conquestTracker: ConquestTracker
   ) {}
 
   /**
@@ -30,7 +34,7 @@ export class CampRewardService implements ICampRewardService {
 
     // Active camps ALWAYS have defenders (enforced by spawning validation)
     // So we just check if all defenders are dead
-    return !this.stateManager.isDefenderAlive(campId);
+    return !this.defenderTracker.isDefenderAlive(campId);
   }
 
   /**
@@ -54,7 +58,7 @@ export class CampRewardService implements ICampRewardService {
     }
 
     // Record conquest
-    this.stateManager.recordConquest(player.id, camp.campId);
+    this.conquestTracker.recordConquest(player.id, camp.campId);
 
     // Notify player
     const rewardText = this.formatRewards(config.rewards);

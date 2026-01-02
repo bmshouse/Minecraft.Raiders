@@ -40,7 +40,7 @@ export class CampConfiguration {
       variant: "balanced",
       defenders: [
         {
-          entityType: "minecraftraids:camp_defender_pillager",
+          entityType: "minecraftraids:camp_defender_zombie_villager",
           count: { min: 2, max: 3 },
           radius: 10,
           pattern: SpawnPattern.Circular,
@@ -86,7 +86,7 @@ export class CampConfiguration {
           tierEvent: "minecraft:entity_spawned",
         },
       ],
-      rewards: { emeralds: 50 },
+      rewards: { emeralds: 60 },
     },
 
     // Tier 3: 1500-2000 blocks - Balanced
@@ -110,7 +110,7 @@ export class CampConfiguration {
         },
         {
           entityType: "minecraftraids:camp_defender_iron_golem",
-          count: { min: 1, max: 2 },
+          count: { min: 1, max: 1 },
           radius: 12,
           pattern: SpawnPattern.Cardinal,
           tierEvent: "minecraft:entity_spawned",
@@ -181,6 +181,13 @@ export class CampConfiguration {
           radius: 20,
           pattern: SpawnPattern.Custom,
           customPositions: [{ x: 0, z: 0 }], // Center of camp
+          tierEvent: "minecraft:entity_spawned",
+        },
+        {
+          entityType: "minecraftraids:camp_defender_ravager",
+          count: { min: 1, max: 2 },
+          radius: 22,
+          pattern: SpawnPattern.Cardinal,
           tierEvent: "minecraft:entity_spawned",
         },
       ],

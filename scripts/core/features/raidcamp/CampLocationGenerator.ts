@@ -55,9 +55,7 @@ export class CampLocationGenerator implements ICampLocationGenerator {
         const baseZ = gridZ * CAMP_GRID_SIZE;
 
         // Add deterministic offset using coordinate hashing
-        const hash = CoordinateHasher.hash(gridX, gridZ);
-        const offsetX = (hash % 200) - 100; // ±100 block variance
-        const offsetZ = ((hash >> 8) % 200) - 100;
+        const { offsetX, offsetZ } = CoordinateHasher.getGridOffset(gridX, gridZ);
 
         const campPos = {
           x: baseX + offsetX,
@@ -104,9 +102,7 @@ export class CampLocationGenerator implements ICampLocationGenerator {
     const baseZ = gridZ * CAMP_GRID_SIZE;
 
     // Add deterministic offset using coordinate hashing
-    const hash = CoordinateHasher.hash(gridX, gridZ);
-    const offsetX = (hash % 200) - 100; // ±100 block variance
-    const offsetZ = ((hash >> 8) % 200) - 100;
+    const { offsetX, offsetZ } = CoordinateHasher.getGridOffset(gridX, gridZ);
 
     const campPos = {
       x: baseX + offsetX,

@@ -1,9 +1,12 @@
 import * as gametest from "@minecraft/server-gametest";
 import { CampLocationGenerator } from "../core/features/raidcamp/CampLocationGenerator";
 import { CampStateManager } from "../core/features/raidcamp/CampStateManager";
+import { CampStructureBuilder } from "../core/features/raidcamp/CampStructureBuilder";
 import { CampActivationService } from "../core/features/raidcamp/CampActivationService";
 import { CampConfiguration } from "../core/features/raidcamp/CampConfiguration";
 import { CampTier } from "../core/features/raidcamp/ICampLocationGenerator";
+import { DefenderTracker } from "../core/features/raidcamp/DefenderTracker";
+import { ConquestTracker } from "../core/features/raidcamp/ConquestTracker";
 
 /**
  * Test: Camp location generator produces deterministic camps
@@ -46,17 +49,17 @@ export function campTierAssignment(test: gametest.Test) {
 }
 
 /**
- * Test: Beacon pyramid construction
+ * Test: Camp structure building (beacon pyramid and decorations)
  */
 export function beaconPyramidConstruction(test: gametest.Test) {
-  const stateManager = new CampStateManager();
-  const activationService = new CampActivationService(stateManager);
+  const structureBuilder = new CampStructureBuilder();
 
   const dimension = test.getDimension();
   const testPos = test.worldLocation({ x: 3, y: 1, z: 3 });
 
-  // Build beacon pyramid (using Tier1 for test)
-  activationService["buildBeaconPyramid"](testPos, dimension, CampTier.Tier1)
+  // Build camp structures (using Tier1 for test)
+  structureBuilder
+    .buildCampStructures(testPos, dimension, CampTier.Tier1)
     .then(() => {
       // Wait for block placement to complete (20 ticks + buffer = 25 ticks)
       test.runAfterDelay(25, () => {
@@ -88,7 +91,7 @@ export function beaconPyramidConstruction(test: gametest.Test) {
         test.succeed();
       });
     })
-    .catch((error) => {
+    .catch((error: unknown) => {
       test.fail(`Beacon pyramid construction failed: ${error}`);
     });
 }
@@ -98,7 +101,8 @@ export function beaconPyramidConstruction(test: gametest.Test) {
  */
 export function campActivationSpawnsDefenders(test: gametest.Test) {
   const stateManager = new CampStateManager();
-  const activationService = new CampActivationService(stateManager);
+  const structureBuilder = new CampStructureBuilder();
+  const activationService = new CampActivationService(stateManager, structureBuilder);
 
   const dimension = test.getDimension();
   const testPos = test.worldLocation({ x: 5, y: 1, z: 5 });
@@ -171,24 +175,24 @@ export function campStatePersistence(test: gametest.Test) {
  * Test: Player conquest tracking and cooldown
  */
 export function playerConquestCooldown(test: gametest.Test) {
-  const stateManager = new CampStateManager();
+  const conquestTracker = new ConquestTracker();
 
   const testPlayerId = "test_player_cooldown";
   const testCampId = "test_camp_cooldown";
 
   // Record conquest
-  stateManager.recordConquest(testPlayerId, testCampId);
+  conquestTracker.recordConquest(testPlayerId, testCampId);
 
   // Check immediately - should NOT be able to conquer (cooldown active)
-  const canConquerNow = stateManager.canConquer(testPlayerId, testCampId);
+  const canConquerNow = conquestTracker.canConquer(testPlayerId, testCampId);
   test.assert(!canConquerNow, "Should be on cooldown immediately after conquest");
 
   // Check different camp - should be able to conquer
-  const canConquerDifferentCamp = stateManager.canConquer(testPlayerId, "different_camp");
+  const canConquerDifferentCamp = conquestTracker.canConquer(testPlayerId, "different_camp");
   test.assert(canConquerDifferentCamp, "Should be able to conquer different camp");
 
   // Check different player - should be able to conquer same camp
-  const canConquerDifferentPlayer = stateManager.canConquer("different_player", testCampId);
+  const canConquerDifferentPlayer = conquestTracker.canConquer("different_player", testCampId);
   test.assert(canConquerDifferentPlayer, "Different player should be able to conquer");
 
   test.succeed();
@@ -224,6 +228,7 @@ export function campConfigurationTiers(test: gametest.Test) {
  */
 export function defenderValidation(test: gametest.Test) {
   const stateManager = new CampStateManager();
+  const defenderTracker = new DefenderTracker(stateManager);
 
   const testCampId = "test_camp_defender_validation";
 
@@ -242,14 +247,14 @@ export function defenderValidation(test: gametest.Test) {
   stateManager.saveCampState(state);
 
   // Check defender is alive
-  const isAlive = stateManager.isDefenderAlive(testCampId);
+  const isAlive = defenderTracker.isDefenderAlive(testCampId);
   test.assert(isAlive, "Defender should be alive");
 
   // Kill defender
   zombie.kill();
 
   // Check defender is no longer alive
-  const isAliveAfterKill = stateManager.isDefenderAlive(testCampId);
+  const isAliveAfterKill = defenderTracker.isDefenderAlive(testCampId);
   test.assert(!isAliveAfterKill, "Defender should be dead");
 
   test.succeed();
@@ -260,7 +265,8 @@ export function defenderValidation(test: gametest.Test) {
  */
 export function campResetClearsDefenders(test: gametest.Test) {
   const stateManager = new CampStateManager();
-  const activationService = new CampActivationService(stateManager);
+  const structureBuilder = new CampStructureBuilder();
+  const activationService = new CampActivationService(stateManager, structureBuilder);
   const dimension = test.getDimension();
 
   const testCampId = "test_camp_reset";
@@ -300,6 +306,97 @@ export function campResetClearsDefenders(test: gametest.Test) {
   test.assert(remainingDefenders.length === 0, "All defenders removed");
 
   test.succeed();
+}
+
+/**
+ * Test: Starter camp spawns zombie villagers instead of pillagers
+ */
+export function starterCampSpawnsZombieVillagers(test: gametest.Test) {
+  const stateManager = new CampStateManager();
+  const structureBuilder = new CampStructureBuilder();
+  const activationService = new CampActivationService(stateManager, structureBuilder);
+  const dimension = test.getDimension();
+  const testPos = test.worldLocation({ x: 5, y: 1, z: 5 });
+
+  const camp = {
+    campId: "test_starter_zombie_villager",
+    position: testPos,
+    tier: CampTier.Starter,
+    isGenerated: false,
+  };
+
+  activationService
+    .activateCamp(camp, dimension)
+    .then(() => {
+      const defenders = dimension.getEntities({
+        tags: [`camp_${camp.campId}`],
+      });
+
+      test.assert(defenders.length >= 2, "At least 2 defenders");
+      test.assert(defenders.length <= 3, "At most 3 defenders");
+
+      // Verify all are zombie villagers
+      for (const defender of defenders) {
+        test.assert(
+          defender.typeId === "minecraftraids:camp_defender_zombie_villager",
+          `Defender is zombie villager (got ${defender.typeId})`
+        );
+      }
+
+      // Verify no pillagers spawned
+      const hasPillager = defenders.some((d) => d.typeId.includes("pillager"));
+      test.assert(!hasPillager, "No pillagers should spawn in starter camp");
+
+      test.succeed();
+    })
+    .catch((error) => {
+      test.fail(`Test failed: ${error}`);
+    });
+}
+
+/**
+ * Test: Tier 5 camp includes ravagers
+ */
+export function tier5CampIncludesRavagers(test: gametest.Test) {
+  const stateManager = new CampStateManager();
+  const structureBuilder = new CampStructureBuilder();
+  const activationService = new CampActivationService(stateManager, structureBuilder);
+  const dimension = test.getDimension();
+  const testPos = test.worldLocation({ x: 10, y: 1, z: 10 });
+
+  const camp = {
+    campId: "test_tier5_ravager",
+    position: testPos,
+    tier: CampTier.Tier5,
+    isGenerated: false,
+  };
+
+  activationService
+    .activateCamp(camp, dimension)
+    .then(() => {
+      const allDefenders = dimension.getEntities({
+        tags: [`camp_${camp.campId}`],
+      });
+
+      test.assert(allDefenders.length > 0, "Should have defenders");
+
+      // Find ravagers
+      const ravagers = allDefenders.filter(
+        (e) => e.typeId === "minecraftraids:camp_defender_ravager"
+      );
+
+      test.assert(ravagers.length >= 1, `At least 1 ravager (found ${ravagers.length})`);
+      test.assert(ravagers.length <= 2, `At most 2 ravagers (found ${ravagers.length})`);
+
+      // Verify Tier 5 also has other defender types
+      const hasEvoker = allDefenders.some((d) => d.typeId.includes("evoker"));
+      test.assert(hasEvoker, "Tier 5 should still have evokers");
+
+      test.succeed();
+    })
+    .catch((error) => {
+      test.fail(`Test failed: ${error}`);
+    });
 }
 
 // Register all tests - using simple.mcstructure for all tests
@@ -367,5 +464,25 @@ gametest
   .maxTicks(200)
   .structureName("MinecraftRaiders:simple")
   .padding(5)
+  .tag("suite:raidcamp")
+  .tag("batch");
+
+gametest
+  .register(
+    "MinecraftRaiders",
+    "starterCampSpawnsZombieVillagers",
+    starterCampSpawnsZombieVillagers
+  )
+  .maxTicks(400)
+  .structureName("MinecraftRaiders:simple")
+  .padding(10)
+  .tag("suite:raidcamp")
+  .tag("batch");
+
+gametest
+  .register("MinecraftRaiders", "tier5CampIncludesRavagers", tier5CampIncludesRavagers)
+  .maxTicks(600)
+  .structureName("MinecraftRaiders:simple")
+  .padding(20)
   .tag("suite:raidcamp")
   .tag("batch");
