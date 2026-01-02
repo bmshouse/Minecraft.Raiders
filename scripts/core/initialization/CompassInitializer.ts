@@ -74,6 +74,8 @@ export class CompassInitializer implements IInitializer {
     inventory.container.addItem(compass);
 
     const receivedMessage = this.messageProvider.getMessage("mc.raiders.compass.received");
-    player.sendMessage(`§a${receivedMessage}`);
+    player.sendMessage({
+      rawtext: [{ text: "§a" }, receivedMessage],
+    });
   }
 }

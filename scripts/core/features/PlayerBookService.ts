@@ -401,7 +401,9 @@ export class PlayerBookService implements IPlayerBookService {
           if (pocketResult.success) {
             pocketedCount++;
           } else {
-            player.sendMessage(`§c${pocketResult.message}`);
+            player.sendMessage({
+              rawtext: [{ text: "§c" }, pocketResult.message],
+            });
           }
         }
       }
@@ -422,7 +424,9 @@ export class PlayerBookService implements IPlayerBookService {
         if (releaseResult.success) {
           releasedCount++;
         } else {
-          player.sendMessage(`§c${releaseResult.message}`);
+          player.sendMessage({
+            rawtext: [{ text: "§c" }, releaseResult.message],
+          });
         }
       }
 

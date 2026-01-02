@@ -52,7 +52,10 @@ export function unitPocketAndRelease(test: gametest.Test) {
 
   // Pocket the wolf
   const pocketResult = unitPocketService.pocketUnit(player, wolf);
-  test.assert(pocketResult.success === true, `Pocket should succeed: ${pocketResult.message}`);
+  test.assert(
+    pocketResult.success === true,
+    `Pocket should succeed: ${pocketResult.message.text || pocketResult.message.translate || JSON.stringify(pocketResult.message)}`
+  );
 
   // Wolf is despawned (entity.remove() was called successfully)
   // Note: GameTest API doesn't have assertEntityNotPresent, but successful pocket confirms despawn
@@ -80,7 +83,10 @@ export function unitPocketAndRelease(test: gametest.Test) {
 
   // Release the wolf
   const releaseResult = unitPocketService.releaseUnit(player, 0);
-  test.assert(releaseResult.success === true, `Release should succeed: ${releaseResult.message}`);
+  test.assert(
+    releaseResult.success === true,
+    `Release should succeed: ${releaseResult.message.text || releaseResult.message.translate || JSON.stringify(releaseResult.message)}`
+  );
   test.assert(releaseResult.entity !== undefined, "Release should return spawned entity");
 
   // Verify wolf is spawned
@@ -154,7 +160,10 @@ export function wolfKillCountPreservation(test: gametest.Test) {
 
   // Pocket the wolf
   const pocketResult = unitPocketService.pocketUnit(player, wolf);
-  test.assert(pocketResult.success === true, `Pocket should succeed: ${pocketResult.message}`);
+  test.assert(
+    pocketResult.success === true,
+    `Pocket should succeed: ${pocketResult.message.text || pocketResult.message.translate || JSON.stringify(pocketResult.message)}`
+  );
 
   // Verify pocketed data includes kill count
   const pocketedUnits = unitPocketService.getPocketedUnits(player);
@@ -168,7 +177,10 @@ export function wolfKillCountPreservation(test: gametest.Test) {
 
   // Release the wolf
   const releaseResult = unitPocketService.releaseUnit(player, 0);
-  test.assert(releaseResult.success === true, `Release should succeed: ${releaseResult.message}`);
+  test.assert(
+    releaseResult.success === true,
+    `Release should succeed: ${releaseResult.message.text || releaseResult.message.translate || JSON.stringify(releaseResult.message)}`
+  );
 
   const releasedWolf = releaseResult.entity!;
 
@@ -220,7 +232,7 @@ export function pocketAllUnits(test: gametest.Test) {
   const pocketAllResult = unitPocketService.pocketAllUnits(player);
   test.assert(
     pocketAllResult.success === true,
-    `Pocket all should succeed: ${pocketAllResult.message}`
+    `Pocket all should succeed: ${pocketAllResult.message.text || pocketAllResult.message.translate || JSON.stringify(pocketAllResult.message)}`
   );
   test.assert(pocketAllResult.count === 3, `Should pocket 3 units, got ${pocketAllResult.count}`);
 
@@ -287,7 +299,7 @@ export function releaseAllUnits(test: gametest.Test) {
   const releaseAllResult = unitPocketService.releaseAllUnits(player);
   test.assert(
     releaseAllResult.success === true,
-    `Release all should succeed: ${releaseAllResult.message}`
+    `Release all should succeed: ${releaseAllResult.message.text || releaseAllResult.message.translate || JSON.stringify(releaseAllResult.message)}`
   );
   test.assert(
     releaseAllResult.count === 2,

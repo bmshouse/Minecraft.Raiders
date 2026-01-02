@@ -31,7 +31,7 @@ export const STARTER_CAMP_COUNT = 4;
  * Player proximity radius for camp activation (in blocks)
  * When a player comes within this distance, the camp activates
  */
-export const ACTIVATION_RADIUS = 50;
+export const ACTIVATION_RADIUS = 60;
 
 /**
  * Chunk radius for scanning around players
