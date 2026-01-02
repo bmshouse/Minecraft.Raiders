@@ -74,7 +74,10 @@ export function recruitWolf(test: gametest.Test) {
   // Recruit a wolf guard
   const result = recruitmentService.recruitUnit(player, UnitDefinitions.WOLF_GUARD);
 
-  test.assert(result.success, `Failed to recruit wolf: ${result.message}`);
+  test.assert(
+    result.success,
+    `Failed to recruit wolf: ${result.message.text || result.message.translate || JSON.stringify(result.message)}`
+  );
   test.assert(result.entity !== undefined, "Entity should be defined");
 
   // Check that emeralds were deducted (15 - 5 = 10)
@@ -133,7 +136,10 @@ export function sellUnit(test: gametest.Test) {
 
   // Sell the unit (50% refund = 2 emeralds)
   const sellResult = recruitmentService.sellUnit(player, recruitResult.entity!);
-  test.assert(sellResult.success, `Failed to sell unit: ${sellResult.message}`);
+  test.assert(
+    sellResult.success,
+    `Failed to sell unit: ${sellResult.message.text || sellResult.message.translate || JSON.stringify(sellResult.message)}`
+  );
 
   // Should have 7 emeralds now (5 + 2)
   const afterSell = resourceService.getEmeralds(player);
@@ -210,7 +216,10 @@ export function recruitPillager(test: gametest.Test) {
   // Recruit a pillager
   const result = recruitmentService.recruitUnit(player, UnitDefinitions.PILLAGER);
 
-  test.assert(result.success, `Failed to recruit pillager: ${result.message}`);
+  test.assert(
+    result.success,
+    `Failed to recruit pillager: ${result.message.text || result.message.translate || JSON.stringify(result.message)}`
+  );
   test.assert(
     result.entity!.typeId === "minecraftraids:raid_pillager",
     "Should be raid_pillager entity"
@@ -237,7 +246,10 @@ export function recruitIronGolem(test: gametest.Test) {
   // Recruit an iron golem
   const result = recruitmentService.recruitUnit(player, UnitDefinitions.IRON_GOLEM);
 
-  test.assert(result.success, `Failed to recruit iron golem: ${result.message}`);
+  test.assert(
+    result.success,
+    `Failed to recruit iron golem: ${result.message.text || result.message.translate || JSON.stringify(result.message)}`
+  );
   test.assert(
     result.entity!.typeId === "minecraftraids:raid_iron_golem",
     "Should be raid_iron_golem entity"
