@@ -23,6 +23,7 @@ import { RecruitmentInitializer } from "./core/initialization/RecruitmentInitial
 import { UnitPocketService } from "./core/recruitment/UnitPocketService";
 import { CampLocationGenerator } from "./core/features/raidcamp/CampLocationGenerator";
 import { CampStateManager } from "./core/features/raidcamp/CampStateManager";
+import { CampStructureBuilder } from "./core/features/raidcamp/CampStructureBuilder";
 import { CampActivationService } from "./core/features/raidcamp/CampActivationService";
 import { CampRewardService } from "./core/features/raidcamp/CampRewardService";
 import { RaidCampService } from "./core/features/raidcamp/RaidCampService";
@@ -32,6 +33,8 @@ import { CompassInitializer } from "./core/initialization/CompassInitializer";
 import { CampSelectionService } from "./core/features/navigation/CampSelectionService";
 import { RaidCampUIService } from "./core/features/raidcamp/RaidCampUIService";
 import { PlayerPowerCalculator } from "./core/features/scaling/PlayerPowerCalculator";
+import { DefenderTracker } from "./core/features/raidcamp/DefenderTracker";
+import { ConquestTracker } from "./core/features/raidcamp/ConquestTracker";
 import type { IInitializer } from "./core/initialization/IInitializer";
 
 /**
@@ -52,6 +55,8 @@ function initializePack(): void {
   const campLocationGenerator = new CampLocationGenerator();
   const campStateManager = new CampStateManager();
   const campSelectionService = new CampSelectionService();
+  const defenderTracker = new DefenderTracker(campStateManager);
+  const conquestTracker = new ConquestTracker();
 
   // Wolf leveling system
   const wolfLevelingService = new WolfLevelingService(messageProvider);
@@ -74,25 +79,34 @@ function initializePack(): void {
   const playerPowerCalculator = new PlayerPowerCalculator(unitPocketService);
 
   // Raid camp services
-  const campActivationService = new CampActivationService(campStateManager, playerPowerCalculator);
+  const campStructureBuilder = new CampStructureBuilder();
+  const campActivationService = new CampActivationService(
+    campStateManager,
+    campStructureBuilder,
+    playerPowerCalculator
+  );
   const campRewardService = new CampRewardService(
     campStateManager,
     resourceService,
-    messageProvider
+    messageProvider,
+    defenderTracker,
+    conquestTracker
   );
   const raidCampService = new RaidCampService(
     campLocationGenerator,
     campStateManager,
     campActivationService,
-    campRewardService
+    campRewardService,
+    defenderTracker,
+    conquestTracker
   );
 
   // Navigation system (compass) with selection capability
   const compassNavigationService = new CompassNavigationService(
     campLocationGenerator,
-    campStateManager,
     messageProvider,
-    campSelectionService
+    campSelectionService,
+    conquestTracker
   );
 
   // Raid camp UI service (for compass interaction)
@@ -101,7 +115,7 @@ function initializePack(): void {
     campLocationGenerator,
     campSelectionService,
     compassNavigationService,
-    campStateManager
+    conquestTracker
   );
 
   // Player book service (moved here after compass service)

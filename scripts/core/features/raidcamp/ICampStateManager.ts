@@ -10,7 +10,11 @@ export interface CampState {
 }
 
 /**
- * Service for managing camp state and per-player conquest tracking
+ * Service for managing camp state (CRUD operations only)
+ *
+ * Single Responsibility: Camp state persistence
+ * Note: Defender tracking moved to DefenderTracker
+ * Note: Conquest tracking moved to ConquestTracker
  */
 export interface ICampStateManager {
   /**
@@ -25,29 +29,6 @@ export interface ICampStateManager {
    * @param state - Camp state to save
    */
   saveCampState(state: CampState): void;
-
-  /**
-   * Check if any defenders are still alive in a camp
-   * Validates entities still exist and updates state
-   * @param campId - Camp identifier
-   * @returns True if at least one defender is alive
-   */
-  isDefenderAlive(campId: string): boolean;
-
-  /**
-   * Record that a player has conquered a camp
-   * @param playerId - Player identifier
-   * @param campId - Camp identifier
-   */
-  recordConquest(playerId: string, campId: string): void;
-
-  /**
-   * Check if a player can conquer a camp (not on cooldown)
-   * @param playerId - Player identifier
-   * @param campId - Camp identifier
-   * @returns True if cooldown has expired or never conquered
-   */
-  canConquer(playerId: string, campId: string): boolean;
 
   /**
    * Get all active camp IDs (camps with defenders spawned)

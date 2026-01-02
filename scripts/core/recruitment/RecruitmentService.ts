@@ -4,14 +4,12 @@ import { IResourceService } from "../resources/IResourceService";
 import type { IMessageProvider } from "../messaging/IMessageProvider";
 import { UnitDefinition, UnitDefinitions } from "./UnitDefinitions";
 import { CostFormatter } from "../utils/CostFormatter";
+import { UnitConstants } from "./UnitConstants";
 
 /**
  * Service for recruiting and managing raid units.
  */
 export class RecruitmentService implements IRecruitmentService {
-  private static readonly OWNER_TAG_PREFIX = "owner:";
-  private static readonly RAID_UNIT_TAG = "raid_unit";
-
   constructor(
     private readonly resourceService: IResourceService,
     private readonly messageProvider: IMessageProvider
@@ -21,7 +19,7 @@ export class RecruitmentService implements IRecruitmentService {
    * Get the owner tag for a player.
    */
   private getOwnerTag(player: Player): string {
-    return `${RecruitmentService.OWNER_TAG_PREFIX}${player.name}`;
+    return `${UnitConstants.OWNER_TAG_PREFIX}${player.name}`;
   }
 
   /**
@@ -65,7 +63,7 @@ export class RecruitmentService implements IRecruitmentService {
 
       // Tag entity with owner and raid unit tags
       entity.addTag(this.getOwnerTag(player));
-      entity.addTag(RecruitmentService.RAID_UNIT_TAG);
+      entity.addTag(UnitConstants.RAID_UNIT_TAG);
 
       // Tame the entity to the player (required for follow/defend behaviors)
       const tameable = entity.getComponent(EntityComponentTypes.Tameable) as
@@ -146,7 +144,7 @@ export class RecruitmentService implements IRecruitmentService {
 
     // Get all entities with the raid_unit tag
     const allRaidUnits = dimension.getEntities({
-      tags: [RecruitmentService.RAID_UNIT_TAG],
+      tags: [UnitConstants.RAID_UNIT_TAG],
     });
 
     // Filter by ownership
@@ -155,7 +153,7 @@ export class RecruitmentService implements IRecruitmentService {
 
   isPlayerUnit(player: Player, entity: Entity): boolean {
     const ownerTag = this.getOwnerTag(player);
-    return entity.hasTag(RecruitmentService.RAID_UNIT_TAG) && entity.hasTag(ownerTag);
+    return entity.hasTag(UnitConstants.RAID_UNIT_TAG) && entity.hasTag(ownerTag);
   }
 
   /**

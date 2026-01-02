@@ -6,8 +6,10 @@ import type { ICampActivationService } from "./ICampActivationService";
 import type { ICampRewardService } from "./ICampRewardService";
 import type { CampLocation } from "./ICampLocationGenerator";
 import { DistanceUtils } from "../../utils/DistanceUtils";
-import { CoordinateHasher } from "../../utils/CoordinateHasher";
+import { CampIdParser } from "../../utils/CampIdParser";
 import { ACTIVATION_RADIUS, SCAN_CHUNK_RADIUS, CAMP_GRID_SIZE } from "./RaidCampConstants";
+import type { DefenderTracker } from "./DefenderTracker";
+import type { ConquestTracker } from "./ConquestTracker";
 
 /**
  * Main orchestrator for the raid camp system
@@ -22,7 +24,9 @@ export class RaidCampService implements IRaidCampService {
     private readonly locationGenerator: ICampLocationGenerator,
     private readonly stateManager: ICampStateManager,
     private readonly activationService: ICampActivationService,
-    private readonly rewardService: ICampRewardService
+    private readonly rewardService: ICampRewardService,
+    private readonly defenderTracker: DefenderTracker,
+    private readonly conquestTracker: ConquestTracker
   ) {}
 
   /**
@@ -214,7 +218,7 @@ export class RaidCampService implements IRaidCampService {
     }
 
     // If beacon built but defenders still exist, don't spawn more
-    if (state.beaconBuilt && this.stateManager.isDefenderAlive(camp.campId)) {
+    if (state.beaconBuilt && this.defenderTracker.isDefenderAlive(camp.campId)) {
       console.warn(
         `[RaidCamp] Camp ${camp.campId} - beacon exists with living defenders, maintaining active state`
       );
@@ -228,13 +232,13 @@ export class RaidCampService implements IRaidCampService {
     }
 
     // Case 1: Camp already active (defenders alive)
-    if (state.isActive && this.stateManager.isDefenderAlive(camp.campId)) {
+    if (state.isActive && this.defenderTracker.isDefenderAlive(camp.campId)) {
       return; // Nothing to do
     }
 
     // Case 1.5: Camp active but defenders dead - waiting for victory detection
     // Do NOT reset yet, let checkCampVictories() handle it
-    if (state.isActive && !this.stateManager.isDefenderAlive(camp.campId)) {
+    if (state.isActive && !this.defenderTracker.isDefenderAlive(camp.campId)) {
       return; // Victory detection will handle deactivation and rewards
     }
 
@@ -253,7 +257,7 @@ export class RaidCampService implements IRaidCampService {
         await this.resetCamp(camp);
       } else {
         // All nearby players have conquered, check cooldown
-        if (!this.stateManager.canConquer(player.id, camp.campId)) {
+        if (!this.conquestTracker.canConquer(player.id, camp.campId)) {
           // Don't spam messages - only show once per minute
           return;
         }
@@ -313,29 +317,14 @@ export class RaidCampService implements IRaidCampService {
       return this.campCache.get(campId)!;
     }
 
-    // Parse camp ID to extract grid coordinates
-    const match = campId.match(/^camp_(-?\d+)_(-?\d+)$/);
-    if (!match) {
+    // Reconstruct camp position from ID
+    const position = CampIdParser.reconstructPosition(campId);
+    if (!position) {
       return null;
     }
 
-    const gridX = parseInt(match[1], 10);
-    const gridZ = parseInt(match[2], 10);
-
-    // Reconstruct camp location
-    const baseX = gridX * CAMP_GRID_SIZE;
-    const baseZ = gridZ * CAMP_GRID_SIZE;
-
-    // Calculate offset using shared hash function
-    const hash = CoordinateHasher.hash(gridX, gridZ);
-    const offsetX = (hash % 200) - 100;
-    const offsetZ = ((hash >> 8) % 200) - 100;
-
-    const position = {
-      x: baseX + offsetX,
-      y: 64,
-      z: baseZ + offsetZ,
-    };
+    // Override Y to 64 for backward compatibility (ground search starts here)
+    position.y = 64;
 
     const spawnLoc = world.getDefaultSpawnLocation();
     const distance = DistanceUtils.calculateHorizontalDistance(position, spawnLoc);

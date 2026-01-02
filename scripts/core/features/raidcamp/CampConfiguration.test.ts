@@ -214,4 +214,33 @@ describe("CampConfiguration", () => {
       expect(tier5.rewards.emeralds).toBeGreaterThan(tier4.rewards.emeralds);
     });
   });
+
+  describe("New Defender Types", () => {
+    it("Starter tier should have zombie_villager defenders", () => {
+      const config = CampConfiguration.getConfigForTier(CampTier.Starter);
+      expect(config).toBeDefined();
+      expect(config!.defenders.length).toBe(1);
+      expect(config!.defenders[0].entityType).toBe("minecraftraids:camp_defender_zombie_villager");
+      expect(config!.defenders[0].count.min).toBe(2);
+      expect(config!.defenders[0].count.max).toBe(3);
+      expect(config!.defenders[0].pattern).toBe(SpawnPattern.Circular);
+    });
+
+    it("Tier 5 should have ravager defenders", () => {
+      const config = CampConfiguration.getConfigForTier(CampTier.Tier5);
+      const ravagerDefender = config!.defenders.find(
+        (d) => d.entityType === "minecraftraids:camp_defender_ravager"
+      );
+      expect(ravagerDefender).toBeDefined();
+      expect(ravagerDefender!.count.min).toBe(1);
+      expect(ravagerDefender!.count.max).toBe(2);
+      expect(ravagerDefender!.pattern).toBe(SpawnPattern.Cardinal);
+    });
+
+    it("Starter tier should NOT have pillagers", () => {
+      const config = CampConfiguration.getConfigForTier(CampTier.Starter);
+      const hasPillager = config!.defenders.some((d) => d.entityType.includes("pillager"));
+      expect(hasPillager).toBe(false);
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import type { Vector3 } from "@minecraft/server";
 import { CoordinateHasher } from "./CoordinateHasher";
+import { CAMP_GRID_SIZE } from "../features/raidcamp/RaidCampConstants";
 
 /**
  * Utility for parsing and reconstructing camp IDs and positions.
@@ -9,8 +10,6 @@ import { CoordinateHasher } from "./CoordinateHasher";
  * Example: camp_2_-3 represents a camp in grid cell (2, -3)
  */
 export class CampIdParser {
-  private static readonly CAMP_GRID_SIZE = 500; // Camps every 500 blocks
-
   /**
    * Parse a camp ID into grid coordinates
    * @param campId - Camp identifier (e.g., "camp_2_-3")
@@ -44,13 +43,11 @@ export class CampIdParser {
     const { gridX, gridZ } = gridCoords;
 
     // Calculate base position from grid cell
-    const baseX = gridX * this.CAMP_GRID_SIZE;
-    const baseZ = gridZ * this.CAMP_GRID_SIZE;
+    const baseX = gridX * CAMP_GRID_SIZE;
+    const baseZ = gridZ * CAMP_GRID_SIZE;
 
     // Apply deterministic offset using hash function
-    const hash = CoordinateHasher.hash(gridX, gridZ);
-    const offsetX = (hash % 200) - 100;
-    const offsetZ = ((hash >> 8) % 200) - 100;
+    const { offsetX, offsetZ } = CoordinateHasher.getGridOffset(gridX, gridZ);
 
     return {
       x: baseX + offsetX,

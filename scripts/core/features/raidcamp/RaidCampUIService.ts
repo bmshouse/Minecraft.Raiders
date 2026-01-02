@@ -4,9 +4,9 @@ import type { IMessageProvider } from "../../messaging/IMessageProvider";
 import type { ICampLocationGenerator } from "./ICampLocationGenerator";
 import type { ICampSelectionService } from "../navigation/ICampSelectionService";
 import type { ICompassNavigationService } from "../navigation/ICompassNavigationService";
-import type { ICampStateManager } from "./ICampStateManager";
 import type { IRaidCampUIService } from "./IRaidCampUIService";
 import { CampInfoHelper } from "./CampInfoHelper";
+import type { ConquestTracker } from "./ConquestTracker";
 
 /**
  * Service for displaying raid camp selection UI
@@ -18,7 +18,7 @@ export class RaidCampUIService implements IRaidCampUIService {
     private readonly campLocationGenerator: ICampLocationGenerator,
     private readonly campSelectionService: ICampSelectionService,
     private readonly compassNavigationService: ICompassNavigationService,
-    private readonly campStateManager: ICampStateManager
+    private readonly conquestTracker: ConquestTracker
   ) {}
 
   /**
@@ -82,7 +82,7 @@ export class RaidCampUIService implements IRaidCampUIService {
       const selectedCamp = closestCamps[result.selection].camp;
 
       // Validate camp is conquerable
-      if (!this.campStateManager.canConquer(player.id, selectedCamp.campId)) {
+      if (!this.conquestTracker.canConquer(player.id, selectedCamp.campId)) {
         player.sendMessage({
           rawtext: [
             { text: "§c" },

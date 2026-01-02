@@ -1,3 +1,5 @@
+import { UnitConstants } from "./UnitConstants";
+
 /**
  * Resource cost for a unit.
  */
@@ -151,9 +153,9 @@ export class UnitDefinitions {
    */
   static getSellPrice(unit: UnitDefinition): ResourceCost {
     return {
-      emeralds: Math.floor(unit.cost.emeralds * 0.5),
-      iron: Math.floor(unit.cost.iron * 0.5),
-      gold: Math.floor(unit.cost.gold * 0.5),
+      emeralds: Math.floor(unit.cost.emeralds * UnitConstants.SELL_PRICE_MULTIPLIER),
+      iron: Math.floor(unit.cost.iron * UnitConstants.SELL_PRICE_MULTIPLIER),
+      gold: Math.floor(unit.cost.gold * UnitConstants.SELL_PRICE_MULTIPLIER),
     };
   }
 
